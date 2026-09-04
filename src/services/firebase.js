@@ -207,7 +207,8 @@ export async function getStudentsFromFirestore() {
       studentsSnap.docs.forEach((d) => {
         const data = d.data();
         const id = data.id || data.studentOrFacultyId || d.id;
-        map.set(id, { id, ...data });
+        const gpaVal = data.cgpa || data.gpa || (data.predictedScore ? (Number(data.predictedScore) / 10).toFixed(1) : '7.5');
+        map.set(id, { id, ...data, gpa: gpaVal, cgpa: gpaVal });
       });
     }
 
@@ -216,6 +217,7 @@ export async function getStudentsFromFirestore() {
         const u = d.data();
         const id = u.id || u.studentOrFacultyId || u.studentId || `STU-${d.id.slice(0, 5)}`;
         if (!map.has(id)) {
+          const gpaVal = u.cgpa || u.gpa || (u.predictedScore ? (Number(u.predictedScore) / 10).toFixed(1) : '7.5');
           map.set(id, {
             id,
             name: u.name || u.email?.split('@')[0] || 'Registered Student',
@@ -227,10 +229,11 @@ export async function getStudentsFromFirestore() {
             predictedScore: Number(u.predictedScore) || 78,
             riskLevel: u.riskLevel || 'Low Risk',
             confidence: Number(u.confidence) || 90,
-            gpa: u.gpa || '7.8',
+            gpa: gpaVal,
+            cgpa: gpaVal,
             studyHours: Number(u.studyHours) || 10,
             assignmentCompletion: Number(u.assignmentCompletion) || 85,
-            previousGpa: u.previousGpa || '7.5',
+            previousGpa: u.previousGpa || gpaVal,
             recommendedAction: u.recommendedAction || 'Continue current plan',
             ...u,
           });
@@ -252,18 +255,28 @@ export async function getStudentByIdFromFirestore(studentId) {
   try {
     const snap = await getDoc(doc(db, 'students', studentId));
     if (snap.exists()) {
-      return { id: snap.id, ...snap.data() };
+      const data = snap.data();
+      const gpaVal = data.cgpa || data.gpa || (data.predictedScore ? (Number(data.predictedScore) / 10).toFixed(1) : '7.5');
+      return { id: snap.id, ...data, gpa: gpaVal, cgpa: gpaVal };
     }
   } catch (err) {
     console.error(`Error fetching student ${studentId} from Firestore:`, err);
   }
-  return SEED_STUDENTS.find((s) => s.id === studentId) || SEED_STUDENTS[0];
+  const seed = SEED_STUDENTS.find((s) => s.id === studentId) || SEED_STUDENTS[0];
+  return { ...seed, cgpa: seed.gpa };
 }
 
 export async function addStudentToFirestore(studentData) {
   const id = studentData.id || `STU${Date.now().toString().slice(-4)}`;
   const docRef = doc(db, 'students', id);
-  const data = { ...studentData, id, createdAt: new Date().toISOString() };
+  const gpaVal = studentData.cgpa || studentData.gpa || '7.5';
+  const data = {
+    ...studentData,
+    id,
+    gpa: gpaVal,
+    cgpa: gpaVal,
+    createdAt: new Date().toISOString(),
+  };
   await setDoc(docRef, data);
   return data;
 }

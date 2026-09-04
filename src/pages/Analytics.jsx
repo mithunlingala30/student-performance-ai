@@ -61,7 +61,7 @@ export function Analytics() {
       attendance: Number(s.attendance) || 0,
       department: s.department || 'CSE',
       riskLevel: s.riskLevel || 'Low Risk',
-      gpa: s.gpa || (Number(s.predictedScore || 70) / 10).toFixed(1),
+      gpa: s.cgpa || s.gpa || (Number(s.predictedScore || 70) / 10).toFixed(1),
       confidence: Number(s.confidence) || 90,
     }));
   }, [students]);
@@ -313,7 +313,7 @@ export function Analytics() {
                       <td className="px-5 py-3.5 font-mono text-ink-300">{s.attendance}%</td>
                       <td className="px-5 py-3.5 font-mono text-ink-300">{s.currentScore}%</td>
                       <td className="px-5 py-3.5 font-mono font-semibold text-beam-violet">{s.predictedScore}%</td>
-                      <td className="px-5 py-3.5 font-mono text-ink-200">{s.gpa || (Number(s.predictedScore || 70) / 10).toFixed(1)}</td>
+                      <td className="px-5 py-3.5 font-mono text-ink-200">{s.cgpa || s.gpa || (Number(s.predictedScore || 70) / 10).toFixed(1)}</td>
                       <td className="px-5 py-3.5"><RiskBadge level={s.riskLevel} /></td>
                       <td className="px-5 py-3.5 font-mono text-emerald-400">{s.confidence || 92}%</td>
                     </tr>

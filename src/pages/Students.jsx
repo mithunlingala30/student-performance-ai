@@ -21,14 +21,10 @@ export function Students() {
     year: 1,
     attendance: 85,
     currentScore: 75,
-    predictedScore: 78,
-    riskLevel: 'Low Risk',
-    confidence: 90,
-    gpa: '8.0',
+    gpa: '',
     studyHours: 10,
     assignmentCompletion: 85,
-    previousGpa: '7.8',
-    recommendedAction: 'Continue current plan',
+    previousGpa: '',
   });
   const [saving, setSaving] = useState(false);
 
@@ -60,10 +56,64 @@ export function Students() {
 
   const handleCreateStudent = async (e) => {
     e.preventDefault();
-    if (!newStudent.name) return;
+    if (!newStudent.name.trim()) return;
     setSaving(true);
     try {
-      const added = await addStudentToFirestore(newStudent);
+      const gpaNum = newStudent.gpa !== '' ? Number(newStudent.gpa) : 7.5;
+      const attendanceVal = Number(newStudent.attendance) || 80;
+      const currentScoreVal = Number(newStudent.currentScore) || 75;
+      const assignVal = Number(newStudent.assignmentCompletion) || 80;
+      const studyHoursVal = Number(newStudent.studyHours) || 10;
+      const prevGpaNum = newStudent.previousGpa !== '' ? Number(newStudent.previousGpa) : gpaNum;
+
+      // Calculate dynamic predicted score based on entered academic inputs
+      const baseScore = Math.round(
+        attendanceVal * 0.25 +
+        currentScoreVal * 0.3 +
+        assignVal * 0.15 +
+        gpaNum * 10 * 0.2 +
+        studyHoursVal * 2 * 0.1
+      );
+      const predictedScore = Math.max(30, Math.min(98, baseScore));
+
+      let riskLevel = 'Low Risk';
+      let recommendedAction = 'Continue current plan';
+      if (predictedScore >= 85) {
+        riskLevel = 'Low Risk';
+        recommendedAction = 'Eligible for honors and advanced research mentoring';
+      } else if (predictedScore >= 70) {
+        riskLevel = 'Low Risk';
+        recommendedAction = 'Maintain current study consistency';
+      } else if (predictedScore >= 58) {
+        riskLevel = 'Medium Risk';
+        recommendedAction = 'Monitor weekly attendance and assignment submissions';
+      } else if (predictedScore >= 45) {
+        riskLevel = 'High Risk';
+        recommendedAction = 'Schedule 1-on-1 counseling and remedial classes';
+      } else {
+        riskLevel = 'Critical';
+        recommendedAction = 'Immediate faculty intervention required';
+      }
+
+      const formattedGpa = gpaNum.toFixed(1);
+      const studentPayload = {
+        name: newStudent.name.trim(),
+        department: newStudent.department,
+        year: Number(newStudent.year) || 1,
+        attendance: attendanceVal,
+        currentScore: currentScoreVal,
+        gpa: formattedGpa,
+        cgpa: formattedGpa,
+        previousGpa: prevGpaNum.toFixed(1),
+        studyHours: studyHoursVal,
+        assignmentCompletion: assignVal,
+        predictedScore,
+        riskLevel,
+        confidence: Math.min(98, 88 + Math.round(predictedScore % 10)),
+        recommendedAction,
+      };
+
+      const added = await addStudentToFirestore(studentPayload);
       setStudentsList((prev) => [added, ...prev]);
       setShowAddModal(false);
       setNewStudent({
@@ -72,14 +122,10 @@ export function Students() {
         year: 1,
         attendance: 85,
         currentScore: 75,
-        predictedScore: 78,
-        riskLevel: 'Low Risk',
-        confidence: 90,
-        gpa: '8.0',
+        gpa: '',
         studyHours: 10,
         assignmentCompletion: 85,
-        previousGpa: '7.8',
-        recommendedAction: 'Continue current plan',
+        previousGpa: '',
       });
     } catch (err) {
       console.error('Error adding student to Firestore:', err);
@@ -147,7 +193,7 @@ export function Students() {
                   </div>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-white/[0.04] pt-3">
-                  <span className="font-mono text-[13px] text-ink-300">GPA {s.gpa || (s.predictedScore ? (s.predictedScore / 10).toFixed(1) : '7.0')}</span>
+                  <span className="font-mono text-[13px] text-ink-300">CGPA {s.cgpa || s.gpa || (s.predictedScore ? (Number(s.predictedScore) / 10).toFixed(1) : '7.0')}</span>
                   <RiskBadge level={s.riskLevel || 'Low Risk'} />
                 </div>
               </Card>
@@ -207,6 +253,34 @@ export function Students() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
+                  <label className="mb-1 block text-[12.5px] text-ink-400">Current CGPA (0.0 – 10.0)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="10"
+                    required
+                    placeholder="e.g. 8.4"
+                    value={newStudent.gpa}
+                    onChange={(e) => setNewStudent({ ...newStudent, gpa: e.target.value })}
+                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none focus:border-beam-violet/40"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12.5px] text-ink-400">Current Score / Marks (%)</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={newStudent.currentScore}
+                    onChange={(e) => setNewStudent({ ...newStudent, currentScore: Number(e.target.value) })}
+                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none focus:border-beam-violet/40"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
                   <label className="mb-1 block text-[12.5px] text-ink-400">Attendance (%)</label>
                   <input
                     type="number"
@@ -214,18 +288,45 @@ export function Students() {
                     max="100"
                     value={newStudent.attendance}
                     onChange={(e) => setNewStudent({ ...newStudent, attendance: Number(e.target.value) })}
-                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none"
+                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none focus:border-beam-violet/40"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[12.5px] text-ink-400">Current Score (%)</label>
+                  <label className="mb-1 block text-[12.5px] text-ink-400">Assignment Completion (%)</label>
                   <input
                     type="number"
                     min="0"
                     max="100"
-                    value={newStudent.currentScore}
-                    onChange={(e) => setNewStudent({ ...newStudent, currentScore: Number(e.target.value) })}
-                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none"
+                    value={newStudent.assignmentCompletion}
+                    onChange={(e) => setNewStudent({ ...newStudent, assignmentCompletion: Number(e.target.value) })}
+                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none focus:border-beam-violet/40"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-[12.5px] text-ink-400">Study Hours / Week</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="50"
+                    value={newStudent.studyHours}
+                    onChange={(e) => setNewStudent({ ...newStudent, studyHours: Number(e.target.value) })}
+                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none focus:border-beam-violet/40"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[12.5px] text-ink-400">Previous CGPA (Optional)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="10"
+                    placeholder="e.g. 8.0"
+                    value={newStudent.previousGpa}
+                    onChange={(e) => setNewStudent({ ...newStudent, previousGpa: e.target.value })}
+                    className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.03] px-3 text-[13.5px] text-ink-100 focus:outline-none focus:border-beam-violet/40"
                   />
                 </div>
               </div>

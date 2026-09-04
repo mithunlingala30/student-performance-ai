@@ -77,8 +77,8 @@ export function StudentProfile() {
         </div>
         <div className="flex items-center gap-6">
           <div className="text-right">
-            <p className="text-[11.5px] text-ink-500">Current GPA</p>
-            <p className="font-display text-[20px] font-semibold text-ink-100">{student.gpa || '7.5'}</p>
+            <p className="text-[11.5px] text-ink-500">Current CGPA</p>
+            <p className="font-display text-[20px] font-semibold text-ink-100">{student.cgpa || student.gpa || (student.predictedScore ? (Number(student.predictedScore) / 10).toFixed(1) : '7.5')}</p>
           </div>
           <RiskBadge level={student.riskLevel || 'Low Risk'} />
         </div>
@@ -86,7 +86,7 @@ export function StudentProfile() {
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {[
-          { label: 'Current GPA', value: student.gpa || '7.5' },
+          { label: 'Current CGPA', value: student.cgpa || student.gpa || (student.predictedScore ? (Number(student.predictedScore) / 10).toFixed(1) : '7.5') },
           { label: 'Attendance', value: `${student.attendance || 0}%` },
           { label: 'Assignment completion', value: `${student.assignmentCompletion || 0}%` },
           { label: 'Average marks', value: `${student.currentScore || 0}%` },
@@ -132,7 +132,7 @@ export function StudentProfile() {
           />
           <div className="mt-5 grid w-full grid-cols-2 gap-3 text-center">
             <div className="rounded-[10px] border border-white/[0.06] bg-white/[0.02] p-3">
-              <p className="text-[11px] text-ink-500">Expected GPA</p>
+              <p className="text-[11px] text-ink-500">Expected CGPA</p>
               <p className="mt-1 font-display text-[16px] font-semibold text-ink-100">
                 {((student.predictedScore || 75) / 10).toFixed(1)}
               </p>

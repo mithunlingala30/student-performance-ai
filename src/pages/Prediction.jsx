@@ -44,7 +44,7 @@ export function Prediction() {
             attendance: Number(first.attendance) || 80,
             internalMarks: Number(first.currentScore) || 75,
             assignmentCompletion: Number(first.assignmentCompletion) || 80,
-            previousGpa: Number(first.previousGpa) || 7.5,
+            previousGpa: Number(first.gpa || first.cgpa || first.previousGpa) || 7.5,
             studyHours: Number(first.studyHours) || 10,
           });
         }
@@ -69,7 +69,7 @@ export function Prediction() {
       attendance: Number(s.attendance) || 80,
       internalMarks: Number(s.currentScore) || 75,
       assignmentCompletion: Number(s.assignmentCompletion) || 80,
-      previousGpa: Number(s.previousGpa) || 7.5,
+      previousGpa: Number(s.gpa || s.cgpa || s.previousGpa) || 7.5,
       studyHours: Number(s.studyHours) || 10,
     });
     setQuery('');

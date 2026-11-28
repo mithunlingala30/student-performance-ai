@@ -22,12 +22,12 @@ import {
 } from 'firebase/firestore';
 
 export const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyC_d5A8ngamd61tiqM_wRsDpUTiqzrwgRI',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'student-performance-ai-1d0c4.firebaseapp.com',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'student-performance-ai-1d0c4',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'student-performance-ai-1d0c4.firebasestorage.app',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '47264532977',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:47264532977:web:4efa7bafc6ec5c693f1c50',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyAiM2NO2lIjf7GukKGjULuijKMKFJ9xmMA',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'student-96993.firebaseapp.com',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'student-96993',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'student-96993.firebasestorage.app',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '1074282124150',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:1074282124150:web:e9d4f94b3def09bb022057',
 };
 
 // Initialize Firebase singleton
